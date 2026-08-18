@@ -1,0 +1,21 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: benzhi.Dockerfile
+    environment:
+      - TZ=Asia/Shanghai
+      - LOGSTREAM_DIR=/data
+      - LOGSTREAM_ADDR=:8080
+    ports:
+      - "18101:8080"
+    volumes:
+      - app-data:/data
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - go build -o /tmp/logstream ./cmd/logstream && /tmp/logstream -addr :8080 -data /data -web /app/web
+
+volumes:
+  app-data:
