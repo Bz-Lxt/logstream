@@ -28,9 +28,7 @@ func (r *Relay) Append(ctx context.Context, topic, body string) (types.Record, e
 	}
 	r.metric.Add("appended", 1)
 	r.events.Publish(event.Event{Kind: "append", ID: env.ID, Note: topic})
-	r.mu.Lock()
 	r.publishAppend(rec.Offset)
-	r.mu.Unlock()
 	return rec, nil
 }
 
