@@ -17,14 +17,15 @@ import (
 )
 
 type Relay struct {
-	mu     sync.Mutex
-	cfg    config.Config
-	db     *store.DB
-	wal    *wal.Journal
-	clock  clock.Clock
-	quota  *quota.Counter
-	metric *metric.Counters
-	events *event.Bus
+	mu      sync.Mutex
+	lastOff uint64
+	cfg     config.Config
+	db      *store.DB
+	wal     *wal.Journal
+	clock   clock.Clock
+	quota   *quota.Counter
+	metric  *metric.Counters
+	events  *event.Bus
 }
 
 func Open(cfg config.Config) (*Relay, error) {
@@ -58,6 +59,13 @@ func (r *Relay) Close() error {
 	defer r.mu.Unlock()
 	_ = r.wal.Close()
 	return r.db.Close()
+}
+
+// LastOffset 返回最近一次追加的流记录偏移量。Open 后尚未追加时返回 0。
+func (r *Relay) LastOffset() uint64 {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.lastOff
 }
 
 func (r *Relay) replay() error {

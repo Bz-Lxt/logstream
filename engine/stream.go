@@ -28,7 +28,22 @@ func (r *Relay) Append(ctx context.Context, topic, body string) (types.Record, e
 	}
 	r.metric.Add("appended", 1)
 	r.events.Publish(event.Event{Kind: "append", ID: env.ID, Note: topic})
+	r.publishAppend(rec.Offset)
 	return rec, nil
+}
+
+// publishAppend 记录最近一次追加的偏移量。更新放到一个独立的 goroutine
+// 里执行，主路径等它结束再返回，保证调用方在 Append 返回后读到的 head
+// 偏移量与本次写入一致。
+func (r *Relay) publishAppend(off uint64) {
+	done := make(chan struct{})
+	go func() {
+		r.mu.Lock()
+		r.lastOff = off
+		r.mu.Unlock()
+		close(done)
+	}()
+	<-done
 }
 
 func (r *Relay) ReadTopic(ctx context.Context, topic string, n int) ([]types.Envelope, error) {
