@@ -19,11 +19,9 @@ func (r *Relay) Dispatch(ctx context.Context, n int) ([]types.Envelope, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := make([]types.Envelope, 0, n)
-	for _, e := range inbox {
-		if len(out) >= n {
-			break
-		}
+	ready := headWindow(inbox, n)
+	out := make([]types.Envelope, 0, len(ready))
+	for _, e := range ready {
 		e.Status = "sent"
 		e.Box = types.BoxSent
 		e.Tries++
@@ -36,6 +34,22 @@ func (r *Relay) Dispatch(ctx context.Context, n int) ([]types.Envelope, error) {
 		out = append(out, e)
 	}
 	return out, nil
+}
+
+// headWindow returns the oldest ready envelopes to dispatch. When the inbox
+// holds more than n candidates, only the leading n are scanned so a large
+// backlog does not inflate dispatch latency. The window is copied into a
+// fresh slice to detach it from the backing array returned by the store.
+func headWindow(all []types.Envelope, n int) []types.Envelope {
+	if n <= 0 {
+		n = 1
+	}
+	if len(all) <= n {
+		return all
+	}
+	win := make([]types.Envelope, n)
+	copy(win, all[:n])
+	return win
 }
 
 func (r *Relay) List(ctx context.Context, box string) ([]types.Envelope, error) {
