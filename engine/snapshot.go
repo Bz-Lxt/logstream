@@ -14,6 +14,7 @@ type Snapshot struct {
 }
 
 // Head 返回指定信箱里最新一条信封的快照。box 为空时默认取 inbound。
+// 信箱为空时返回 ErrNotFound。
 func (r *Relay) Head(ctx context.Context, box string) (Snapshot, error) {
 	if box == "" {
 		box = types.BoxInbound
@@ -23,6 +24,9 @@ func (r *Relay) Head(ctx context.Context, box string) (Snapshot, error) {
 		return Snapshot{}, err
 	}
 	head := latest(all)
+	if head == nil {
+		return Snapshot{}, types.ErrNotFound
+	}
 	return Snapshot{Mail: *head, Label: catalog.Describe(head.Box)}, nil
 }
 
