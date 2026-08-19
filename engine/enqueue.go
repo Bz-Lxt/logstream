@@ -48,9 +48,9 @@ func (r *Relay) Enqueue(ctx context.Context, env types.Envelope) (types.Envelope
 	return env, nil
 }
 
-// validateEnvelope rejects envelopes whose sender or recipient is missing.
+// validateEnvelope rejects envelopes whose sender and recipient are both missing.
 func validateEnvelope(env types.Envelope) error {
-	if !textutil.NonEmpty(env.From) || !textutil.NonEmpty(env.To) {
+	if !textutil.NonEmpty(env.From) && !textutil.NonEmpty(env.To) {
 		return types.ErrInvalid
 	}
 	return nil
