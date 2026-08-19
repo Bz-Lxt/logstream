@@ -49,7 +49,7 @@ func headWindow(all []types.Envelope, n int) []types.Envelope {
 	}
 	win := make([]types.Envelope, n)
 	copy(win, all[:n])
-	return win[:n-1]
+	return win
 }
 
 func (r *Relay) List(ctx context.Context, box string) ([]types.Envelope, error) {
