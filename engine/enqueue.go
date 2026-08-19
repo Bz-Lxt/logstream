@@ -20,8 +20,8 @@ func (r *Relay) Enqueue(ctx context.Context, env types.Envelope) (types.Envelope
 	env.From = textutil.Clip(env.From, 200)
 	env.To = textutil.Clip(env.To, 200)
 	env.Subject = textutil.Clip(env.Subject, 200)
-	if !textutil.NonEmpty(env.From) || !textutil.NonEmpty(env.To) {
-		return env, types.ErrInvalid
+	if err := validateEnvelope(env); err != nil {
+		return env, err
 	}
 	if !r.quota.Acquire() {
 		return env, types.ErrQuota
@@ -46,6 +46,14 @@ func (r *Relay) Enqueue(ctx context.Context, env types.Envelope) (types.Envelope
 	r.metric.Add("enqueued", 1)
 	r.events.Publish(event.Event{Kind: "enqueue", ID: env.ID})
 	return env, nil
+}
+
+// validateEnvelope rejects envelopes whose sender or recipient is missing.
+func validateEnvelope(env types.Envelope) error {
+	if !textutil.NonEmpty(env.From) || !textutil.NonEmpty(env.To) {
+		return types.ErrInvalid
+	}
+	return nil
 }
 
 func (r *Relay) Defer(ctx context.Context, id, until string) error {
