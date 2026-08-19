@@ -68,6 +68,16 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, s.relay.Stats())
 }
 
+func (s *Server) handleHead(w http.ResponseWriter, r *http.Request) {
+	box := r.URL.Query().Get("box")
+	got, err := s.relay.Head(r.Context(), box)
+	if err != nil {
+		writeJSON(w, statusOf(err), map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, got)
+}
+
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)

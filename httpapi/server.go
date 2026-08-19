@@ -33,6 +33,7 @@ func New(r *engine.Relay, addr, web string) *Server {
 	mux.HandleFunc("/v1/stats", s.handleStats)
 	mux.HandleFunc("/v1/topics", s.handleRead)
 	mux.HandleFunc("/v1/append", s.handleAppend)
+	mux.HandleFunc("/v1/head", s.handleHead)
 	mux.HandleFunc("/", s.handleIndex)
 	s.http = &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	return s
